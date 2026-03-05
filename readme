@@ -1,0 +1,266 @@
+# Roteiro de Testes – Dashboard de Sensores ESP32
+**Projeto:** Ionic Angular + Capacitor  
+**API:** `https://esp32-mongodb-idev3.onrender.com`  
+**Data de criação:** 2025  
+**Total de casos:** 50
+
+---
+
+## Pré-requisitos
+
+| Item | Detalhe |
+|---|---|
+| App rodando | `ng serve` → `http://localhost:4200` |
+| Node.js | v18+ |
+| Selenium deps | `npm install selenium-webdriver chromedriver` |
+| Google Chrome | Versão mais recente |
+| Conexão à internet | Necessária para que a API responda |
+
+---
+
+## Suíte 1 – Inicialização e Navegação Global
+*Objetivo: garantir que a aplicação abre corretamente e a navegação entre abas funciona.*
+
+### T01 – Abertura da aplicação
+- **Ação:** Acessar `http://localhost:4200`
+- **Resultado esperado:** Página carrega, título da aba do browser não está vazio
+
+### T02 – Redirecionamento para aba Dashboard
+- **Ação:** Acessar a URL raiz `/`
+- **Resultado esperado:** URL muda automaticamente para `/tabs/dashboard` ou `/tabs`
+
+### T03 – Tab Bar visível com 3 abas
+- **Ação:** Observar a barra de navegação inferior após o carregamento
+- **Resultado esperado:** Componente `ion-tab-bar` visível com exatamente 3 botões
+
+### T04 – Labels das abas estão corretas
+- **Ação:** Verificar o texto de cada `ion-label` dentro das `ion-tab-button`
+- **Resultado esperado:** Labels exibem "Registros", "Calendário" e "Gráficos"
+
+### T05 – Navegação entre abas sem erro
+- **Ação:** Clicar em Calendário → Gráficos → Registros
+- **Resultado esperado:** Cada aba carrega sem erro de console ou tela branca
+
+---
+
+## Suíte 2 – Aba Registros (Dashboard)
+*Objetivo: validar exibição de dados em tempo real, controles de atualização e expansão de registros.*
+
+### T06 – Header da aba Registros visível
+- **Ação:** Acessar a aba Registros
+- **Resultado esperado:** `.custom-header` visível; `h1` contém texto relacionado a "Dados" ou "Sensores"
+
+### T07 – Badge "Online" visível no header
+- **Ação:** Observar o canto direito do header
+- **Resultado esperado:** `.header-badge` com texto "Online" visível e com ícone pulsando
+
+### T08 – Card de status/atualização presente
+- **Ação:** Verificar presença do card de controle de polling
+- **Resultado esperado:** `.status-card` visível na tela
+
+### T09 – Botões de controle de atualização funcionais
+- **Ação:** Clicar no botão "Pausar" e depois em "Iniciar"
+- **Resultado esperado:** Texto do botão alterna entre "Pausar" e "Iniciar" sem erro
+
+### T10 – Botão "Atualizar" dispara nova chamada
+- **Ação:** Clicar no botão "Atualizar" do card de status
+- **Resultado esperado:** Texto do botão muda para "Atualizando..." temporariamente; dados recarregam
+
+### T11 – Registro mais recente aparece após carregamento
+- **Ação:** Aguardar até 30s para a API responder
+- **Resultado esperado:** `.registro-destaque-container` visível **ou** `.empty-state` exibido caso sem dados
+
+### T12 – Card destacado exibe título "Registro Mais Recente"
+- **Ação:** Verificar texto do `h2` da seção destacada
+- **Resultado esperado:** Texto contém "Recente"
+
+### T13 – Card destacado exibe badge "Atual"
+- **Ação:** Verificar `ion-badge` do card destacado
+- **Resultado esperado:** Badge visível com texto "Atual"
+
+### T14 – Campos de medição visíveis no card destacado
+- **Ação:** Verificar `.medicao-item` dentro de `.sensor-card.destaque`
+- **Resultado esperado:** Exatamente 3 campos: **Turbidez**, **pH** e **Nível Água**
+
+### T15 – Timestamp no card destacado está preenchido
+- **Ação:** Verificar texto do `.sensor-timestamp span`
+- **Resultado esperado:** Texto não está vazio nem exibe "N/A"
+
+### T16 – Lista de registros anteriores visível
+- **Ação:** Verificar `.outros-registros-container`
+- **Resultado esperado:** Container visível; badge de contagem com número de registros
+
+### T17 – Item da lista expande ao clicar
+- **Ação:** Clicar em qualquer `.registro-item` na lista
+- **Resultado esperado:** `.registro-expandido` fica visível com detalhes adicionais; clique novamente colapsa
+
+### T18 – Badges de valores rápidos visíveis na lista
+- **Ação:** Verificar `.valor-badge` dentro dos itens da lista
+- **Resultado esperado:** Ao menos um badge colorido (turbidez, pH ou nível) por registro
+
+---
+
+## Suíte 3 – Aba Calendário
+*Objetivo: validar renderização do FullCalendar, navegação de meses e carregamento histórico.*
+
+### T19 – Navegação para aba Calendário
+- **Ação:** Clicar no botão "Calendário" na tab bar
+- **Resultado esperado:** URL muda para `/tabs/calendario`
+
+### T20 – Header da aba Calendário visível
+- **Ação:** Verificar `.custom-header h1`
+- **Resultado esperado:** Título contém "Registros Diários" ou semelhante
+
+### T21 – Card de informação visível
+- **Ação:** Verificar `.info-card` na aba Calendário
+- **Resultado esperado:** Card informativo com instrução ao usuário visível
+
+### T22 – FullCalendar renderizado
+- **Ação:** Aguardar componente `.fc` aparecer
+- **Resultado esperado:** Grade do calendário visível dentro de `.calendar-card`
+
+### T23 – Toolbar de navegação do calendário presente
+- **Ação:** Verificar `.fc-toolbar` e `.fc-toolbar-title`
+- **Resultado esperado:** Toolbar visível com mês/ano atual no título
+
+### T24 – Botões prev/next/today funcionais
+- **Ação:** Clicar em `.fc-next-button` → verificar título → clicar em `.fc-today-button`
+- **Resultado esperado:** Título do mês muda ao navegar; retorna ao mês atual ao clicar "Hoje"
+
+### T25 – Células dos dias visíveis
+- **Ação:** Contar `.fc-daygrid-day`
+- **Resultado esperado:** Pelo menos 28 células (mínimo de dias em qualquer mês)
+
+### T26 – Dia atual tem destaque visual
+- **Ação:** Verificar presença de `.fc-day-today`
+- **Resultado esperado:** Célula do dia atual recebe destaque com classe `fc-day-today`
+
+### T27 – Clique em dia dispara carregamento
+- **Ação:** Clicar em qualquer célula de dia
+- **Resultado esperado:** Spinner de carregamento **ou** cards de sensores **ou** empty-state aparecem
+
+### T28 – Empty state visível quando sem dados no dia
+- **Ação:** Navegar 3 meses para trás e clicar em um dia sem dados
+- **Resultado esperado:** `.empty-state` exibido com mensagem "Nenhum registro encontrado"
+
+### T29 – Botão "Voltar ao calendário" limpa seleção
+- **Ação:** No empty-state, clicar no botão de voltar
+- **Resultado esperado:** `dataSelecionada` limpa; `.empty-state.initial` (estado inicial) exibido
+
+---
+
+## Suíte 4 – Aba Gráficos
+*Objetivo: validar renderização dos gráficos Chart.js, filtros de período e estatísticas.*
+
+### T30 – Navegação para aba Gráficos
+- **Ação:** Clicar no botão "Gráficos" na tab bar
+- **Resultado esperado:** URL muda para `/tabs/graficos`
+
+### T31 – Header da aba Gráficos visível
+- **Ação:** Verificar `.custom-header h1`
+- **Resultado esperado:** Título contém "Gráficos" ou "Análises"
+
+### T32 – Card de filtros de período visível
+- **Ação:** Verificar `.filter-card`
+- **Resultado esperado:** Card com segmentos de período visível
+
+### T33 – Segmentos 24h / 7 dias / 30 dias presentes
+- **Ação:** Verificar `ion-segment-button` dentro do card de filtros
+- **Resultado esperado:** 3 segmentos com textos "24h", "7 dias" e "30 dias"
+
+### T34 – Troca de período renderiza gráficos
+- **Ação:** Clicar em "7 dias" → "30 dias" → "24h"
+- **Resultado esperado:** Cada clique destrói e recria os canvas sem erro; dados atualizam
+
+### T35 – Botão Atualizar no card de filtros
+- **Ação:** Clicar no botão "Atualizar" dentro de `.filter-card`
+- **Resultado esperado:** Gráficos são reconstruídos com dados mais recentes
+
+### T36 – 3 canvas de gráficos renderizados
+- **Ação:** Contar elementos `canvas` na aba
+- **Resultado esperado:** Pelo menos 3 canvas visíveis (um para cada métrica)
+
+### T37 – Cards de gráficos com títulos corretos
+- **Ação:** Verificar `ion-card-title` dentro de cada `.chart-card`
+- **Resultado esperado:** Títulos contêm "Turbidez", "pH" e "Nível da Água"
+
+### T38 – Seção de estatísticas gerais visível
+- **Ação:** Fazer scroll até `.stats-section`
+- **Resultado esperado:** Seção "Estatísticas Gerais" com título e ícone visíveis
+
+### T39 – 3 cards de estatísticas com valores
+- **Ação:** Contar `.stat-card` e `.stat-value`
+- **Resultado esperado:** 3 cards, cada um com um valor numérico
+
+### T40 – Labels de estatísticas corretas
+- **Ação:** Verificar `.stat-label` de cada card de estatística
+- **Resultado esperado:** Labels: "Turbidez Média", "pH Médio", "Nível Água Médio"
+
+---
+
+## Suíte 5 – Responsividade e UI
+*Objetivo: verificar integridade visual em diferentes viewports e ausência de erros.*
+
+### T41 – Fundo escuro (dark theme) aplicado
+- **Ação:** Verificar CSS `--background` do `ion-content`
+- **Resultado esperado:** Variável CSS com valor de cor escura definida (`#0f172a`)
+
+### T42 – Viewport mobile (375px) não quebra layout
+- **Ação:** Redimensionar janela para 375×812px
+- **Resultado esperado:** Tab bar visível; conteúdo não transborda horizontalmente
+
+### T43 – Viewport tablet (768px) não quebra layout
+- **Ação:** Redimensionar janela para 768×1024px
+- **Resultado esperado:** Layout responsivo; grids se ajustam corretamente
+
+### T44 – Sem erros de console críticos
+- **Ação:** Coletar logs do browser de nível `SEVERE`
+- **Resultado esperado:** 0 erros SEVERE não relacionados a rede externa
+
+### T45 – Tab ativa tem destaque visual
+- **Ação:** Verificar classes da `ion-tab-button[tab="dashboard"]` quando ativa
+- **Resultado esperado:** Classe `tab-selected` presente na aba ativa
+
+---
+
+## Suíte 6 – Integração com API
+*Objetivo: validar fluxo end-to-end de dados entre a API MongoDB e a interface.*
+
+### T46 – API responde e dados aparecem na UI
+- **Ação:** Clicar em "Atualizar" e aguardar até 30s
+- **Resultado esperado:** Dados carregados no card destacado **ou** empty-state visível
+
+### T47 – Timestamp exibido é uma data válida
+- **Ação:** Ler texto do `.sensor-timestamp span`
+- **Resultado esperado:** Texto corresponde ao padrão `dd/mm/yyyy hh:mm`
+
+### T48 – Dados normalizados estão em faixas esperadas
+- **Ação:** Ler valor de pH exibido na UI via JavaScript
+- **Resultado esperado:** Valor de pH entre 0 e 14 (normalizado pelo `DataNormalizer`)
+
+### T49 – Última atualização exibe data/hora
+- **Ação:** Verificar `.ultima-atualizacao` no card de status
+- **Resultado esperado:** Texto com data e hora da última atualização
+
+### T50 – Calendário carrega eventos da API
+- **Ação:** Aguardar 3 segundos após acessar aba Calendário
+- **Resultado esperado:** Eventos coloridos (`.fc-event`) visíveis nos dias com registros
+
+---
+
+## Critérios de Aceitação
+
+| Nível | Taxa de aprovação | Ação recomendada |
+|---|---|---|
+| 🟢 **Aprovado** | ≥ 90% | Deploy liberado |
+| 🟡 **Atenção** | 70% – 89% | Revisar falhas antes de deploy |
+| 🔴 **Reprovado** | < 70% | Bloquear deploy, corrigir e retestar |
+
+---
+
+## Cenários Fora do Escopo (Manuais)
+- Teste de performance/carga da API
+- Teste de segurança (CORS, autenticação)
+- Teste em dispositivo físico Android via Capacitor
+- Teste de acessibilidade (WCAG)
+- Teste de notificações push
